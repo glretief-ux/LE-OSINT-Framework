@@ -8052,8 +8052,8 @@ window.LE_RISK = {
     return P;
   }
   function cleanDomain(s) { return String(s || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[\/?#].*$/, "").replace(/^www\./, "").replace(/[.,;]+$/, ""); }
-  const norm = function (s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); };
-  const core = function (s) { return norm(String(s).replace(new RegExp(SUFFIX.source, "gi"), " ")).split(" ").filter(function (w) { return w && ["pty", "co", "company", "the", "and"].indexOf(w) < 0; }); };
+  const norm = function (s) { return String(s || "").replace(/ß/g, "ss").replace(/str\.(?=[\s,\d]|$)/gi, "strasse ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); };
+  const core = function (s) { return norm(String(s).replace(new RegExp(SUFFIX.source, "gi"), " ")).split(" ").filter(function (w) { return w && ["pty", "co", "company", "the", "and", "ag", "aktiengesellschaft"].indexOf(w) < 0; }); };
   function similar(a, b) {
     const x = core(a), y = core(b);
     if (!x.length || !y.length) return 0;
@@ -8252,6 +8252,9 @@ window.LE_RISK = {
       return await r.text();
     } finally { clearTimeout(t); }
   }
+  function rankPage(u) {
+    return /impressum|imprint|legal-?notice|mentions-legales|corporate-information|company-information/i.test(u) ? 3 : /contact|kontakt|contacto|contato/i.test(u) ? 2 : /about|location|offices/i.test(u) ? 1 : 0;
+  }
   async function readSite(domain) {
     let home, base = "https://" + domain;
     try { home = await readPage(base); } catch (e) { return { pages: [], text: "", error: e.message }; }
@@ -8259,13 +8262,13 @@ window.LE_RISK = {
     let m;
     while ((m = re.exec(home))) {
       const u = m[1];
-      if (cleanDomain(u).endsWith(domain) && /contact|kontakt|contacto|contato|about|impressum|imprint|location/i.test(u) && links.indexOf(u) < 0) links.push(u);
+      if (cleanDomain(u).endsWith(domain) && rankPage(u) && links.indexOf(u) < 0) links.push(u);
     }
-    links.sort(function (a, b) { return (/contact|kontakt|contacto|contato/i.test(b) ? 1 : 0) - (/contact|kontakt|contacto|contato/i.test(a) ? 1 : 0); });
+    links.sort(function (a, b) { return rankPage(b) - rankPage(a); });
     if (!links.length) links.push(base + "/contact");
     const pages = [base];
     let text = home;
-    for (const u of links.slice(0, 2)) { try { text += "\n" + (await readPage(u)); pages.push(u); } catch (e) { /* page not available */ } }
+    for (const u of links.slice(0, 3)) { try { text += "\n" + (await readPage(u)); pages.push(u); } catch (e) { /* page not available */ } }
     return { pages: pages, text: text };
   }
   function compareSite(p, text) {
@@ -8278,7 +8281,9 @@ window.LE_RISK = {
       return { n: n, ok: digits.some(function (x) { return x.indexOf(tail) > -1; }) };
     });
     if (p.address) {
-      const t = " " + norm(text) + " ";
+      const CITY = { munich: "munchen", cologne: "koln", antwerp: "antwerpen", brussels: "brussel", vienna: "wien", geneva: "geneve", lisbon: "lisboa" };
+      let t = " " + norm(text) + " ";
+      Object.keys(CITY).forEach(function (k) { if (t.indexOf(" " + CITY[k] + " ") > -1) t += k + " "; });
       const parts = p.address.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
       const words = norm(p.address).split(" ").filter(function (w) { return (w.length > 2 || /\d/.test(w)) && norm(cname(p.country)).split(" ").indexOf(w) < 0; });
       const hit = words.filter(function (w) { return t.indexOf(" " + w + " ") > -1; });
@@ -8385,15 +8390,18 @@ window.LE_RISK = {
       const s = R.site;
       if (s.error) out.push(row("q", "Website could not be read", "(" + esc(s.error) + "). Open it and paste the text of its contact page below."));
       else {
-        out.push(row(s.name ? "ok" : "warn", "Company name", s.name ? "appears on the website." : "was not found on the website."));
-        if (s.address) out.push(row(s.address.level === "match" ? "ok" : s.address.level === "partial" ? "warn" : "bad", s.address.level === "match" ? "Address matches the website." : s.address.level === "partial" ? "Address only partly matches the website." : "Address not found on the website.", s.address.level === "match" || !s.address.missing.length ? "" : "Not seen: " + esc(s.address.missing.join(", "))));
+        out.push(row(s.name ? "ok" : "warn", "Company name", s.name ? "appears on the website." : "was not seen on the pages read."));
+        if (s.address) out.push(row(s.address.level === "match" ? "ok" : s.address.level === "partial" ? "warn" : "bad", s.address.level === "match" ? "Address matches the website." : s.address.level === "partial" ? "Address only partly matches the website." : "Address not seen on the pages read.", s.address.level === "match" || !s.address.missing.length ? "" : "Not seen: " + esc(s.address.missing.join(", "))));
         else out.push(row("q", "Address:", "none on the manifest to compare."));
         if (!s.phones.length) out.push(row("q", "Telephone:", "none on the manifest to compare." + (s.sitePhones.length ? " Website shows " + esc(s.sitePhones.join(" | ")) : "")));
-        s.phones.forEach(function (x) { out.push(row(x.ok ? "ok" : "bad", "Telephone " + x.n, x.ok ? "matches the website." : "was not found on the website." + (s.sitePhones.length ? " Website shows " + esc(s.sitePhones.join(" | ")) : ""))); });
+        s.phones.forEach(function (x) { out.push(row(x.ok ? "ok" : "bad", "Telephone " + x.n, x.ok ? "matches the website." : "was not seen on the pages read." + (s.sitePhones.length ? " Website shows " + esc(s.sitePhones.join(" | ")) : ""))); });
         if (s.pages) out.push('<li class="hint">Read: ' + s.pages.map(function (u, i) { return i ? link(u.replace(/^https?:\/\//, "").slice(0, 60), u) : link(p.web, u); }).join(", ") + "</li>");
       }
     }
     return out.join("");
+  }
+  function needsPaste(s) {
+    return !!(s.error || !s.name || (s.address && s.address.level !== "match") || (s.phones || []).some(function (x) { return !x.ok; }));
   }
   function partyHtml(p, i) {
     const f = function (k, label, v, wide) { return '<label class="cs-f' + (wide ? " wide" : "") + '"><span>' + label + '</span><input type="text" data-p="' + i + '" data-k="' + k + '" value="' + esc(v) + '" autocomplete="off"></label>'; };
@@ -8401,7 +8409,7 @@ window.LE_RISK = {
       '<span class="hint">' + esc(p.where || "") + (p.refs.length ? " · " + esc(p.refs.slice(0, 4).join(", ")) : "") + '</span><button type="button" class="btn primary" data-check="' + i + '"' + (p.busy ? " disabled" : "") + ">" + (p.busy ? "Checking…" : p.done ? "Check again" : "Check this company") + "</button></div>" +
       '<div class="cs-grid">' + f("name", "Name", p.name) + f("country", "Country code", p.country) + f("address", "Address", p.address, true) + f("phones", "Telephone(s), separated by ;", p.phones.join("; ")) + f("emails", "Email", p.emails.join("; ")) + f("web", "Website", p.web) + "</div>" +
       '<ul class="mf-res">' + results(p) + "</ul>" +
-      (p.res && p.res.site && p.res.site.error ? '<textarea rows="3" data-paste="' + i + '" placeholder="Paste the text of the company\'s contact page here to compare"></textarea>' : "") +
+      (p.res && p.res.site && needsPaste(p.res.site) ? '<textarea rows="3" data-paste="' + i + '" placeholder="Not matched? Paste the text of the company\'s contact or legal notice page here to compare again"></textarea>' : "") +
       '<p class="mf-links">' + extLinks(p) + "</p></div>";
   }
   function drawParty(i) { const el = $("#mf-p" + i); if (el) el.outerHTML = partyHtml(S.parties[i], i); }
