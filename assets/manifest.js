@@ -341,11 +341,16 @@
   async function checkRegisters(p) {
     const hits = [], failed = [];
     try {
-      const j = await getJson("https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=10&filter%5Bfulltext%5D=" + E(core(p.name).join(" ")), { headers: { Accept: "application/vnd.api+json" } });
-      (j.data || []).forEach(function (d) {
-        const e = d.attributes.entity, ad = e.legalAddress || {};
-        hits.push({ src: "GLEIF (LEI)", name: e.legalName.name, country: ad.country, address: [].concat(ad.addressLines || [], ad.postalCode, ad.city, cname(ad.country)).filter(Boolean).join(", "), status: e.status, since: (e.creationDate || "").slice(0, 10), url: "https://search.gleif.org/#/record/" + d.id });
-      });
+      // search the name as written first, then without the legal form
+      const tries = [p.name, core(p.name).join(" ")];
+      for (let n = 0; n < tries.length; n++) {
+        const j = await getJson("https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=50&filter%5Bfulltext%5D=" + E(tries[n]), { headers: { Accept: "application/vnd.api+json" } });
+        (j.data || []).forEach(function (d) {
+          const e = d.attributes.entity, ad = e.legalAddress || {};
+          hits.push({ src: "GLEIF (LEI)", name: e.legalName.name, country: ad.country, address: [].concat(ad.addressLines || [], ad.postalCode, ad.city, cname(ad.country)).filter(Boolean).join(", "), status: e.status, since: (e.creationDate || "").slice(0, 10), url: "https://search.gleif.org/#/record/" + d.id });
+        });
+        if (hits.some(function (h) { return similar(p.name, h.name) === 1; })) break;
+      }
     } catch (e) { failed.push("GLEIF"); }
     if (p.country === "FR") try {
       const j = await getJson("https://recherche-entreprises.api.gouv.fr/search?per_page=5&q=" + E(p.name));
@@ -356,7 +361,7 @@
       ((j._embedded || {}).enheter || []).forEach(function (r) { const a = r.forretningsadresse || {}; hits.push({ src: "Norwegian register", name: r.navn, country: "NO", address: [].concat(a.adresse || [], a.postnummer, a.poststed).filter(Boolean).join(", "), status: r.konkurs ? "BANKRUPT" : "ACTIVE", since: r.stiftelsesdato, url: "https://virksomhet.brreg.no/nb/oppslag/enheter/" + r.organisasjonsnummer }); });
     } catch (e) { failed.push("Norwegian register"); }
     const good = hits.map(function (h) { h.score = similar(p.name, h.name) - (p.country && h.country && p.country !== h.country ? 0.15 : 0); return h; })
-      .filter(function (h) { return h.score >= 0.6; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
+      .filter(function (h, i, all) { return h.score >= 0.6 && all.findIndex(function (x) { return x.url === h.url; }) === i; }).sort(function (a, b) { return b.score - a.score || addressScore(p.address, b.address) - addressScore(p.address, a.address); }).slice(0, 3);
     return { hits: good, failed: failed };
   }
 
