@@ -125,7 +125,7 @@
   function addRisk(t) {
     if (!t) return;
     // replace an earlier inserted list; keep anything the officer typed
-    const own = String(data.risk || "").split(/\n\s*\n/).filter(function (p) { return !/^(Sea container|Air cargo \/ express) risk indicators \(\d+\):/.test(p.trim()); }).join("\n\n").trim();
+    const own = String(data.risk || "").split(/\n\s*\n/).filter(function (p) { return !/^((Sea container|Air cargo \/ express) risk indicators \(\d+\)|Manifest analysis):/.test(p.trim()); }).join("\n\n").trim();
     data.risk = t + (own ? "\n\n" + own : "");
     save(); const el = $("#cs-risk"); if (el) el.value = data.risk;
   }

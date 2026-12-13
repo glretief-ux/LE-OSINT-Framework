@@ -6,6 +6,9 @@ window.BYTE_CONFIG={
  note:'I\'m not a live AI. I answer from a built-in list of questions about this site, so short, simple questions work best. Check the legal basis for every search before you run it.',
  starters:[['Where do I start?','where do i start'],['How do I search a selector?','search selector'],['What is the toolbox?','toolbox'],['What do the flags mean?','flags'],['What is the case log?','case log'],['Does it work offline?','offline']],
  faqs:[
+  {k:['manifest','manifests','pdf manifest','upload manifest','analyse manifest','bill of lading pdf','check company','check companies','importer','exporter'],
+   a:'<p>Open the <b>Manifest analyser</b> and choose your PDF. It is read in this browser only. You get the risk indicators, the containers and each shipper and consignee. Press <b>Check all importers and exporters</b> to look up the company, address, website and telephone number. Scanned PDFs need text recognition (OCR) first.</p>',
+   go:[{label:'Open the Manifest analyser',href:'#manifest'}]},
   {k:['where do i start','where to start','start','begin','~how do i use','~how to use','help','lost','confused','dont know','getting started','first time','new here','what do i do'],
    a:'<p>Paste what you know into the search bar at the top: a name, @handle, email, phone number, domain, IP, container number, IMO, wallet, file hash and so on. The type is detected automatically and every source that accepts it opens with the value already filled in. With the bar empty you can browse all sources by line of enquiry.</p>',
    go:[{label:'Go to the search bar',focus:'#cmd-input'}]},
