@@ -43,7 +43,7 @@
       ["risk", "Risk indicators", "a", "Use 'Add to case summary' in the Risk checklist tab, or type here"],
       ["actions", "Actions taken", "a", "e.g. container held, prosecutor informed, controlled delivery considered"],
       ["exhibits", "Exhibits and photos", "a", "Exhibit numbers, photo numbers, chain of custody"],
-      ["next", "Next steps / requests", "a", "e.g. request to origin via CCP / Interpol / liaison"],
+      ["next", "Next steps / requests", "a", "e.g. request to origin via Interpol / liaison"],
       ["notes", "Other notes", "a", ""]
     ]]
   ];

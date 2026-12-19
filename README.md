@@ -46,7 +46,7 @@ An open-source intelligence (OSINT) desk for **law enforcement investigators**. 
 | Category | What it adds |
 |---|---|
 | Maritime & Containers | AIS tracking, Equasis, IMO GISIS, ITU MARS, port-state control, carrier container tracking, BIC codes, bills of lading |
-| Customs & Trade | HS / TARIC / EBTI, EORI, VIES, AEO, trade statistics, counterfeit / IP databases, CCP |
+| Customs & Trade | HS / TARIC / EBTI, EORI, VIES, AEO, trade statistics, counterfeit / IP databases |
 | Drug Intelligence | UNODC, EUDA, NPS early warning, INCB precursors, chemical lookup, pill identification, slang and emoji codes |
 | Sanctions, PEPs & Watchlists | OpenSanctions, OFAC, EU, UN, UK lists, debarment, FATF |
 | Wanted & Missing Persons | Interpol notices, EU Most Wanted, FBI, NCA, Belgian police |

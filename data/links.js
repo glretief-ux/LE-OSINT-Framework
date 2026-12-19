@@ -410,7 +410,6 @@ EUIPO TMview | https://www.tmdn.org/tmview/ | |
 WIPO Global Brand Database | https://branddb.wipo.int/ | |
 EUIPO IP Enforcement Portal | https://www.euipo.europa.eu/en/enforce-ip/ip-enforcement-portal | L |
 ## Programmes & Reports
-UNODC-WCO Container Control Programme | https://www.unodc.org/unodc/en/ccp/index.html | |
 WCO Illicit Trade Report | https://www.wcoomd.org/en/topics/enforcement-and-compliance/resources/publications.aspx | |
 FATF Trade-Based Money Laundering | https://www.fatf-gafi.org/en/topics/methods-and-trends.html | |
 

@@ -23,7 +23,7 @@ window.LE_OSINT_PLAYBOOKS = [
       ]},
       { name: "Context and follow-up", steps: [
         { t: "Compare with recent seizures on the same route or with the same concealment method.", why: "Patterns in ports, cover loads and timing.", src: ["Seizure Watch (open-source seizure monitor)", "UNODC Drugs Monitoring Platform", "InSight Crime"] },
-        { t: "Share the risk indicators through your customs and police channels.", why: "", src: ["WCO CEN suite (CEN, nCEN, CENcomm)", "MAOC-N", "UNODC-WCO Container Control Programme"] },
+        { t: "Share the risk indicators through your customs and police channels.", why: "", src: ["WCO CEN suite (CEN, nCEN, CENcomm)", "MAOC-N"] },
         { t: "Log every check with timestamp and source in the case log.", why: "Evidential continuity.", tool: "toolbox-caselog" }
       ]}
     ]
