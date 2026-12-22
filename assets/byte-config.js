@@ -7,13 +7,13 @@ window.BYTE_CONFIG={
  starters:[['Where do I start?','where do i start'],['How do I search a selector?','search selector'],['What is the toolbox?','toolbox'],['What do the flags mean?','flags'],['What is the case log?','case log'],['Does it work offline?','offline']],
  faqs:[
   {k:['manifest','manifests','pdf manifest','upload manifest','analyse manifest','bill of lading pdf','check company','check companies','importer','exporter'],
-   a:'<p>Open the <b>Manifest analyser</b> and choose your PDF. It is read in this browser only. You get the risk indicators, the containers and each shipper and consignee. Press <b>Check all importers and exporters</b> to look up the company, address, website and telephone number. Scanned PDFs need text recognition (OCR) first.</p>',
+   a:'<p>Open the <b>Manifest analyser</b> and choose your PDF. It is read in this browser only. You get one card per consignment, those with the most risk flags first, with the parties, goods, route, containers and the line each flag came from. Press <b>Check all importers and exporters</b> to look up the company, address, website and telephone number. Scanned PDFs need text recognition (OCR) first.</p>',
    go:[{label:'Open the Manifest analyser',href:'#manifest'}]},
   {k:['where do i start','where to start','start','begin','~how do i use','~how to use','help','lost','confused','dont know','getting started','first time','new here','what do i do'],
-   a:'<p>Paste what you know into the search bar at the top: a name, @handle, email, phone number, domain, IP, container number, IMO, wallet, file hash and so on. The type is detected automatically and every source that accepts it opens with the value already filled in. With the bar empty you can browse all sources by line of enquiry.</p>',
+   a:'<p>Paste what you know into the search bar at the top: a name, @handle, email, phone number, domain, IP, container number, air waybill, flight number, IMO, wallet, file hash and so on. The type is detected automatically and every source that accepts it opens with the value already filled in. With the bar empty you can browse all sources by line of enquiry.</p>',
    go:[{label:'Go to the search bar',focus:'#cmd-input'}]},
   {k:['search','selector','selectors','email','phone','username','handle','domain','ip','container','imo','wallet','hash','vin','look up','lookup','find','paste'],
-   a:'<p>Type or paste one selector in the search bar. The tool detects what it is (for example username, email, phone, domain, IP, container number, IMO/MMSI, crypto wallet, file hash, VIN) and lists matching searches as a run sheet. Opening a search ticks it off and <b>Log</b> adds it to the case log with a UTC timestamp.</p>',
+   a:'<p>Type or paste one selector in the search bar. The tool detects what it is (for example username, email, phone, domain, IP, container number, air waybill, flight number, passport number, IMO/MMSI, crypto wallet, file hash, VIN) and lists matching searches as a run sheet. Opening a search ticks it off and <b>Log</b> adds it to the case log with a UTC timestamp.</p>',
    go:[{label:'Go to the search bar',focus:'#cmd-input'}]},
   {k:['run sheet','checklist','progress','tick','copy run sheet'],
    a:'<p>After you enter a selector, every matching search is listed as a checklist grouped by line of enquiry. Opening a search ticks it off, a progress bar shows what is left, and <b>Copy run sheet</b> puts the whole list on your clipboard.</p>'},
@@ -34,5 +34,5 @@ window.BYTE_CONFIG={
    a:'<p>The <b>Visas</b> tab shows what an ordinary passport needs to enter another country. Choose the country that issued the passport, then the country to visit: the map is coloured for that passport and you get the requirement (visa free, visa on arrival, eTA, e-visa, visa required or no admission), the permitted stay and links to confirm it. You can also click countries on the map, filter the full list and export it to CSV. Always confirm with the embassy or the IATA Travel Centre.</p>',
    go:[{label:'Open the Visas tab',click:'.topnav button[data-view="visas"]'}]},
   {k:['legal','privacy','law','allowed','authorised','authorized','basis','safe','ethics','caution'],
-   a:'<p>This site only opens public sources and local tools. You are responsible for the legal basis of each search. Watch the <b>A</b> (may alert the subject) and <b>P</b> (privacy or legal caution) flags.</p>'}
+   a:'<p>This site only opens public sources and local tools. What you type stays in your browser until you open a source or press a check button; Help → Privacy lists everything that is sent out. You are responsible for the legal basis of each search. Watch the <b>A</b> (may alert the subject) and <b>P</b> (privacy or legal caution) flags.</p>'}
  ]};

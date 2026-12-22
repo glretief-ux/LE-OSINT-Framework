@@ -49,7 +49,7 @@ window.LE_STOLEN = {
   ],
   // Free, but they do not show a stolen flag: use them to check the identity of the vehicle
   support: [
-    ["US", "NHTSA VIN decoder (vPIC)", "https://vpic.nhtsa.dot.gov/decoder/", "Make, model, year, plant and body for most VINs. The tab decodes your VIN with it automatically."],
+    ["US", "NHTSA VIN decoder (vPIC)", "https://vpic.nhtsa.dot.gov/decoder/", "Make, model, year, plant and body for most VINs. The tab can look your VIN up there when you press the button."],
     ["US", "NHTSA safety recalls by VIN", "https://www.nhtsa.gov/recalls", "Open recalls; confirms the VIN belongs to a real vehicle of that make."],
     ["GB", "DVLA vehicle enquiry", "https://vehicleenquiry.service.gov.uk/", "Make, colour, tax and MOT status by plate. Compare with the vehicle in front of you."],
     ["GB", "MOT history", "https://www.gov.uk/check-mot-history", "Test dates, mileage and colour by plate. Gaps or mileage drops are red flags."],

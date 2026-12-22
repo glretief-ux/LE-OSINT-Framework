@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Public+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/vendor/leaflet.css?v=20261213c">
-<link rel="stylesheet" href="assets/style.css?v=20261213c">
+<link rel="stylesheet" href="assets/vendor/leaflet.css?v=20261222a">
+<link rel="stylesheet" href="assets/style.css?v=20261222a">
 </head>
 <body>
 <!--BODY-START-->
@@ -69,7 +69,7 @@
       </nav>
       <div class="cmd" role="search">
         <button type="button" id="cmd-type" class="type-chip" aria-haspopup="true" title="Selector type (click to change)">Any selector</button>
-        <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" aria-label="Selector" placeholder="Paste a selector: name, @handle, email, +32…, domain, IP, MSCU1234566, IMO 9074729, wallet, hash…">
+        <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" aria-label="Selector" placeholder="Paste a selector: name, @handle, email, +32…, domain, IP, MSCU1234566, AWB, flight, IMO, wallet…">
         <button type="button" id="cmd-clear" class="cmd-clear" aria-label="Clear">&times;</button>
         <div id="type-menu" class="type-menu" hidden></div>
       </div>
@@ -373,7 +373,15 @@
       <li>Collect only what is necessary and proportionate. Your authority, not the tool's availability, decides what you may do.</li>
     </ul>
     <h3>Privacy of this page</h3>
-    <p>This page makes no network requests with your selector (the Manifest analyser's company checks are the exception and run only when you press them). Searches go directly from your browser to the site you click. The Toolbox runs entirely in your browser; the case log is kept in this browser's local storage until you clear it.</p>
+    <p>What you type stays in this browser until you press a button or open a source. There is no tracking and no server behind this site. These functions send something out:</p>
+    <ul>
+      <li><b>Opening a source</b>: your search goes to that website, for example Google.</li>
+      <li><b>Manifest analyser, "Check" buttons</b>: company names, addresses and websites go to GLEIF, the French and Norwegian registers, OpenStreetMap, Google DNS, rdap.org and the r.jina.ai page reader. The PDF itself is never sent.</li>
+      <li><b>Flight tracker</b>: the flight number, callsign, registration or hex goes to adsbdb.com, and to your own live data connection if you set one up.</li>
+      <li><b>Stolen vehicles, "Look up at NHTSA"</b>: the VIN goes to a US government website.</li>
+      <li><b>Maps and fonts</b>: map pictures come from Esri and the page fonts from Google. They see your IP address and the map area you look at, but not what you type.</li>
+    </ul>
+    <p>The case log, case summary, risk ticks and suspect profile are kept, unencrypted, in this browser on this computer. On a shared computer, export and clear them when you finish.</p>
     <h3>Disclaimer</h3>
     <p>Listed sites are third-party services, not endorsed. Links are checked automatically each week, but sites change. Verify every finding against a second source before relying on it.</p>
   </section>
@@ -382,38 +390,38 @@
 </div>
 <!--BODY-END-->
 
-<script src="assets/vendor/exifr.full.umd.js?v=20261213c"></script>
-<script src="data/links.js?v=20261213c"></script>
-<script src="data/playbooks.js?v=20261213c"></script>
-<script src="assets/app.js?v=20261213c"></script>
-<script src="data/owners.js?v=20261213c"></script>
-<script src="assets/toolbox.js?v=20261213c"></script>
-<script src="data/ports.js?v=20261213c"></script>
-<script src="assets/ports.js?v=20261213c"></script>
-<script src="data/hs.js?v=20261213c"></script>
-<script src="assets/hs.js?v=20261213c"></script>
-<script src="data/shipping-lines.js?v=20261213c"></script>
-<script src="assets/lines.js?v=20261213c"></script>
-<script src="assets/vendor/leaflet.js?v=20261213c"></script>
-<script src="assets/flights.js?v=20261213c"></script>
-<script src="data/stolen-checks.js?v=20261213c"></script>
-<script src="assets/stolen.js?v=20261213c"></script>
-<script src="data/precursors.js?v=20261213c"></script>
-<script src="assets/precursors.js?v=20261213c"></script>
-<script src="data/airlines.js?v=20261213c"></script>
-<script src="data/airports.js?v=20261213c"></script>
-<script src="assets/aircargo.js?v=20261213c"></script>
-<script src="data/visas.js?v=20261213c"></script>
-<script src="data/world.js?v=20261213c"></script>
-<script src="assets/visas.js?v=20261213c"></script>
-<script src="data/risk.js?v=20261213c"></script>
-<script src="assets/risk.js?v=20261213c"></script>
-<script src="assets/case.js?v=20261213c"></script>
-<script src="assets/vendor/pdf.worker.min.js?v=20261213c"></script>
-<script src="assets/vendor/pdf.min.js?v=20261213c"></script>
-<script src="assets/manifest.js?v=20261213c"></script>
-<script src="assets/byte-config.js?v=20261213c"></script>
-<script src="assets/byte-brain.js?v=20261213c"></script>
-<script src="assets/byte.js?v=20261213c"></script>
+<script src="assets/vendor/exifr.full.umd.js?v=20261222a"></script>
+<script src="data/links.js?v=20261222a"></script>
+<script src="data/playbooks.js?v=20261222a"></script>
+<script src="assets/app.js?v=20261222a"></script>
+<script src="data/owners.js?v=20261222a"></script>
+<script src="assets/toolbox.js?v=20261222a"></script>
+<script src="data/ports.js?v=20261222a"></script>
+<script src="assets/ports.js?v=20261222a"></script>
+<script src="data/hs.js?v=20261222a"></script>
+<script src="assets/hs.js?v=20261222a"></script>
+<script src="data/shipping-lines.js?v=20261222a"></script>
+<script src="assets/lines.js?v=20261222a"></script>
+<script src="assets/vendor/leaflet.js?v=20261222a"></script>
+<script src="assets/flights.js?v=20261222a"></script>
+<script src="data/stolen-checks.js?v=20261222a"></script>
+<script src="assets/stolen.js?v=20261222a"></script>
+<script src="data/precursors.js?v=20261222a"></script>
+<script src="assets/precursors.js?v=20261222a"></script>
+<script src="data/airlines.js?v=20261222a"></script>
+<script src="data/airports.js?v=20261222a"></script>
+<script src="assets/aircargo.js?v=20261222a"></script>
+<script src="data/visas.js?v=20261222a"></script>
+<script src="data/world.js?v=20261222a"></script>
+<script src="assets/visas.js?v=20261222a"></script>
+<script src="data/risk.js?v=20261222a"></script>
+<script src="assets/risk.js?v=20261222a"></script>
+<script src="assets/case.js?v=20261222a"></script>
+<script src="assets/vendor/pdf.worker.min.js?v=20261222a"></script>
+<script src="assets/vendor/pdf.min.js?v=20261222a"></script>
+<script src="assets/manifest.js?v=20261222a"></script>
+<script src="assets/byte-config.js?v=20261222a"></script>
+<script src="assets/byte-brain.js?v=20261222a"></script>
+<script src="assets/byte.js?v=20261222a"></script>
 </body>
 </html>

@@ -104,7 +104,8 @@
   function results() { return (saved[key()] || {}); }
   function save() { LS("leosint.stolen", saved); }
 
-  let vpicTimer = 0, vpicFor = "";
+  let vpicFor = "";
+  const vcache = {};
   function renderDecode() {
     const box = $("#sv-decode");
     if (!st.vin) { box.innerHTML = ""; return; }
@@ -119,16 +120,13 @@
       h += "<tr><th>Check digit (position 9)</th><td>" + (d.cdOk ? '<span class="ok">valid (' + esc(d.cd) + ")</span>" : d.na ? '<b class="bad">invalid: expected ' + esc(d.cd) + ", found " + esc(d.v[8]) + "</b> · mandatory on North American VINs, so this VIN is mistyped or false" : '<span class="hint">does not match (expected ' + esc(d.cd) + "); normal for many European and Asian VINs, which do not use a check digit</span>") + "</td></tr>";
       h += "<tr><th>Model year (position 10)</th><td>" + (d.years ? esc(d.years.join(" or ")) + (d.na ? "" : ' <span class="hint">(only reliable on North American VINs)</span>') : '<span class="hint">not encoded</span>') + "</td></tr>";
       h += "<tr><th>Plant · serial</th><td>" + esc(d.plant) + " · " + esc(d.serial) + "</td></tr>";
-      h += '<tr><th>NHTSA decode</th><td id="sv-vpic"><span class="hint">Looking up…</span></td></tr></table>';
+      h += '<tr><th>NHTSA decode</th><td id="sv-vpic"><button type="button" class="btn" id="sv-vpic-go">Look up at NHTSA</button> <span class="hint">Sends the VIN to a US government website. Nothing is sent until you press this.</span></td></tr></table>';
     }
     h += "</div>";
     box.innerHTML = h;
-    if (d.v.length === 17) {
-      clearTimeout(vpicTimer);
-      vpicTimer = setTimeout(function () { vpic(d.v); }, 400);
-    }
+    const go = document.getElementById("sv-vpic-go");
+    if (go) { go.onclick = function () { document.getElementById("sv-vpic").innerHTML = '<span class="hint">Looking up…</span>'; vpic(d.v); }; if (vcache[d.v]) vpic(d.v); }
   }
-  const vcache = {};
   function vpic(v) {
     const cell = function () { return document.getElementById("sv-vpic"); };
     const link = ' <a href="https://vpic.nhtsa.dot.gov/decoder/" target="_blank" rel="noopener">NHTSA decoder ↗</a>';

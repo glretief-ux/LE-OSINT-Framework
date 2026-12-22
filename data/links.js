@@ -22,7 +22,8 @@
   SELECTORS: comma-separated types the URL accepts. Put {q} in the URL where the
   search term goes. Types:
     user email phone domain ip mac url img name org kw hash crypto vessel imo mmsi
-    cont flight reg vin hs place cve
+    cont awb flight reg vin doc hs place cve
+    (doc = passport / ID number: list it for browsing only, never put it in a URL)
   ------------------------------------------------------------------
 */
 window.LE_OSINT_DATA = String.raw`
@@ -325,7 +326,7 @@ Interpol SMV (stolen motor vehicles) | https://www.interpol.int/Crimes/Vehicle-c
 EUCARIS | https://www.eucaris.net/ | L |
 ## Aviation
 Live flight tracker (in this tool) | #flights={q} | N | flight,reg | Track a flight number, callsign, registration or ICAO hex live on a map, with route, aircraft owner and track
-Air cargo: AWB, airline and airport lookup (in this tool) | #air | N | | Checks an air waybill number (check digit and issuing airline), 150+ cargo airlines with AWB prefixes, and 5,000+ airports by IATA / ICAO code
+Air cargo: AWB, airline and airport lookup (in this tool) | #air={q} | N | awb | Checks an air waybill number (check digit and issuing airline), 150+ cargo airlines with AWB prefixes, and 5,000+ airports by IATA / ICAO code
 Flightradar24 (by registration) | https://www.flightradar24.com/data/aircraft/{q} | | reg
 Flightradar24 (by flight) | https://www.flightradar24.com/data/flights/{q} | | flight
 FlightAware | https://www.flightaware.com/live/flight/{q} | | flight,reg
@@ -363,7 +364,7 @@ Tokyo MoU APCIS | https://apcis.tmou.org/public/ | |
 ## Container Tracking (multi-carrier)
 Track-Trace | https://www.track-trace.com/container | | cont
 SeaRates Tracking | https://www.searates.com/container/tracking/?number={q} | | cont
-Google (exact container / vessel / IMO) | https://www.google.com/search?q=%22{q}%22 | D | cont,imo,vessel,mmsi
+Google (exact container / vessel / IMO) | https://www.google.com/search?q=%22{q}%22 | D | cont,imo,vessel,mmsi,awb
 BIC Code Register (owner prefixes) | https://www.bic-code.org/ | R |
 ## Container Tracking (carriers)
 Shipping lines directory (in this tool) | #lines | N | | 110+ ocean carriers with SCAC codes, container prefixes, alliances and tracking pages; identifies the line from a container or B/L number
@@ -453,8 +454,8 @@ Basel AML Index | https://index.baselgovernance.org/ | |
 
 # Identity & Travel Documents [LE+]
 > Compare a document photo or scan with the genuine model before relying on it.
-PRADO (EU register of authentic documents) | https://www.consilium.europa.eu/en/documents/prado/ | N | | Security features of genuine ID cards, passports, residence permits and driving licences
-Interpol SLTD (stolen & lost travel documents) | https://www.interpol.int/How-we-work/Databases/Our-databases | LN | | Check document numbers via your NCB / border systems
+PRADO (EU register of authentic documents) | https://www.consilium.europa.eu/en/documents/prado/ | N | doc | Security features of genuine ID cards, passports, residence permits and driving licences
+Interpol SLTD (stolen & lost travel documents) | https://www.interpol.int/How-we-work/Databases/Our-databases | LN | doc | Check document numbers via your NCB / border systems
 # Wanted & Missing Persons [LE+]
 Interpol Red Notices | https://www.interpol.int/How-we-work/Notices/Red-Notices/View-Red-Notices | |
 Interpol Yellow Notices (missing) | https://www.interpol.int/How-we-work/Notices/Yellow-Notices/View-Yellow-Notices | |

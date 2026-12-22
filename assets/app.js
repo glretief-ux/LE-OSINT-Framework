@@ -9,8 +9,8 @@
     user: "Username", email: "Email address", phone: "Phone number", name: "Person name",
     org: "Company", kw: "Keyword", domain: "Domain", ip: "IP address", mac: "MAC / BSSID",
     url: "URL", img: "Image URL", hash: "File hash", crypto: "Crypto address", vessel: "Vessel name",
-    imo: "IMO number", mmsi: "MMSI", cont: "Container no.", flight: "Flight number",
-    reg: "Aircraft reg.", vin: "VIN", place: "Place / address", cve: "CVE ID"
+    imo: "IMO number", mmsi: "MMSI", cont: "Container no.", awb: "Air waybill", flight: "Flight number",
+    reg: "Aircraft reg.", vin: "VIN", doc: "Passport / ID no.", place: "Place / address", cve: "CVE ID"
   };
   const FLAG_TEXT = {
     T: "Tool: install or run locally", D: "Google dork", R: "Free registration or login required",
@@ -116,6 +116,33 @@
     let s = 0; for (let i = 0; i < 6; i++) s += +d[i] * (7 - i);
     return s % 10 === +d[6];
   }
+  // airline codes with a digit in them that are not in the cargo airline list
+  const CODES = " U2 W4 W6 W9 3U 5X 5Y 6E 9W 7C 4U 3K 5J 8M 9C G3 H2 J2 J9 K6 P5 S7 V7 X3 Z2 B6 F9 G9 A3 M3 T5 L6 I2 E4 P4 W3 8U 5T 2J 4Z ";
+  function flightParts(v) {
+    const m = v.match(/^([A-Z]{3}|[A-Z]{2}|[A-Z]\d|\d[A-Z])[\s-]?(\d{1,4}[A-Z]{0,2})$/i);
+    if (!m) return null;
+    const c = m[1].toUpperCase(), al = (window.LE_AIRLINES || { rows: [] }).rows;
+    return { known: CODES.indexOf(" " + c + " ") > -1 || al.some(function (r) { return r[1] === c || r[2] === c; }), digit: /\d/.test(c) };
+  }
+  // air waybill: 3-digit airline prefix, 7-digit serial, check digit (serial mod 7)
+  function awbParts(v) {
+    if (!/^\d{3}[\s-]?\d{4}[\s-]?\d{4}$/.test(v)) return null;
+    const d = v.replace(/\D/g, "");
+    return { known: (window.LE_AIRLINES || { rows: [] }).rows.some(function (r) { return r[3] === d.slice(0, 3); }), ok: +d.slice(3, 10) % 7 === +d[10], split: /^\d{3}[\s-]/.test(v) };
+  }
+  const DOCNO = /^[A-Z]{1,3}\d{6,8}[A-Z]?$/;
+  const FIRM = /[\s,](?:ltd|limited|llc|inc|corp|gmbh|b\.?v|bvba|n\.?v|s\.?a|sarl|srl|s\.?r\.?l|s\.?p\.?a|plc|pty|oy|ab|a\.?s|fze|fzco|co|company|cc)\.?$/i;
+  // other things the same text could be, offered as one-tap corrections
+  function alternatives(v, type) {
+    v = v.trim();
+    const out = [], a = awbParts(v), f = flightParts(v);
+    if (a && a.known) out.push("awb", "phone");
+    if (f) out.push("flight", "user");
+    if (DOCNO.test(v.toUpperCase())) out.push("doc", "user");
+    if (/^\d{9}$/.test(v)) out.push("mmsi", "doc", "phone");
+    if (type === "name" || type === "org") out.push("name", "org", "vessel");
+    return out.filter(function (x, i) { return x !== type && out.indexOf(x) === i; });
+  }
   function detect(v) {
     v = v.trim();
     if (!v) return "";
@@ -130,11 +157,17 @@
     if (/^(0x[a-fA-F0-9]{40}|(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}|T[1-9A-HJ-NP-Za-km-z]{33})$/.test(v)) return "crypto";
     if (/^([a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64})$/i.test(v)) return "hash";
     if (/^[A-HJ-NPR-Z0-9]{17}$/i.test(v) && /\d/.test(v) && /[a-z]/i.test(v)) return "vin";
+    if (/^[A-Z0-9<\s]{20,}$/i.test(v) && /<.*</.test(v)) return "doc"; // machine readable zone of a passport or ID card
+    const awb = awbParts(v);
+    if (awb && awb.known && (awb.ok || (awb.split && v[0] !== "0"))) return "awb";
     if (/^\+?[\d\s\-().]{7,}$/.test(v) && v.replace(/\D/g, "").length >= 7) return "phone";
     if (/^(N\d{1,5}[A-Z]{0,2}|[A-Z]{1,2}-[A-Z0-9]{3,5})$/.test(v)) return "reg";
+    if (DOCNO.test(v)) return "doc";
+    const fl = flightParts(v);
+    if (fl && (v === v.toUpperCase() ? fl.known || !fl.digit : fl.known && /\d{3}/.test(v))) return "flight";
     if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v)) return "domain";
     if (/^@\S+$/.test(v)) return "user";
-    if (/\s/.test(v)) return "name";
+    if (/\s/.test(v)) return FIRM.test(v) ? "org" : "name";
     return "user";
   }
   function normalise(v, type) {
@@ -145,7 +178,9 @@
       case "cont": return v.replace(/[\s-]/g, "").toUpperCase();
       case "imo": case "mmsi": return v.replace(/\D/g, "");
       case "vin": case "reg": return v.toUpperCase();
-      case "flight": return v.replace(/\s/g, "").toUpperCase();
+      case "flight": return v.replace(/[\s-]/g, "").toUpperCase();
+      case "awb": { const d = v.replace(/\D/g, ""); return d.slice(0, 3) + "-" + d.slice(3); }
+      case "doc": return v.toUpperCase();
       case "domain": return v.replace(/^https?:\/\//i, "").replace(/\/.*$/, "").toLowerCase();
       default: return v;
     }
@@ -324,7 +359,10 @@
         "</section>";
     });
     const tips = helperTips(val);
-    if (tips) html = html.replace("</header>", "</header>" + tips);
+    const alts = alternatives(state.term, state.type);
+    const also = alts.length ? '<p class="alts">Wrong type? Treat it as: ' + alts.map(function (t) { return '<button type="button" class="btn ghost" data-as="' + t + '">' + esc(TYPES[t]) + "</button>"; }).join(" ") + "</p>" : "";
+    const priv = state.type === "doc" ? '<p class="note">A document number is personal data. This tool does not send it anywhere, and no source below opens with it filled in. Check it in your own border system, or against Interpol SLTD through your NCB.</p>' : "";
+    html = html.replace("</header>", function () { return "</header>" + also + priv + tips; });
     $("#desk").innerHTML = html;
     $("#copy-run") && $("#copy-run").addEventListener("click", function () {
       const txt = "Run sheet for " + (TYPES[state.type] || "") + ": " + val + "  (" + new Date().toISOString() + ")\n\n" +
@@ -362,6 +400,8 @@
     $(".progress span").style.width = (n / links.length * 100) + "%";
   });
   $("#desk").addEventListener("click", function (e) {
+    const as = e.target.closest("button[data-as]");
+    if (as) { state.forced = as.dataset.as; onInput(); return; }
     const a = e.target.closest("a.src-name[target]");
     if (a && state.term) {   // opening a search ticks it off automatically
       const li = a.closest("li"); const cb = li && li.querySelector("input[data-done]");
