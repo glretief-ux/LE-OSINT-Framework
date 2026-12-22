@@ -145,4 +145,9 @@
 
   window.LE_OSINT = window.LE_OSINT || {};
   window.LE_OSINT.caseAddRisk = addRisk;
+  // set the type of control from the start screen, but only on a summary that is still empty
+  window.LE_OSINT.caseKind = function (v) {
+    if (IDS.some(function (f) { return ["when", "kind", "basis"].indexOf(f[0]) < 0 && data[f[0]]; })) return;
+    data.kind = v; save(); const el = $("#cs-kind"); if (el) el.value = v;
+  };
 })();

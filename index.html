@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Public+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/vendor/leaflet.css?v=20261222a">
-<link rel="stylesheet" href="assets/style.css?v=20261222a">
+<link rel="stylesheet" href="assets/vendor/leaflet.css?v=20261222b">
+<link rel="stylesheet" href="assets/style.css?v=20261222b">
 </head>
 <body>
 <!--BODY-START-->
@@ -21,23 +21,29 @@
       <div><strong>Investigation Desk</strong><small>LE OSINT Framework</small></div>
     </div>
     <div class="rail-tools top">
-      <button type="button" data-view="flow">Flow chart</button>
-      <button type="button" data-view="web">Web map</button>
+      <button type="button" data-view="start">Start</button>
+      <p class="rail-label">Cargo</p>
+      <button type="button" data-view="manifest">Manifest analyser</button>
+      <button type="button" data-view="lines">Shipping lines</button>
+      <button type="button" data-view="air">Air cargo</button>
       <button type="button" data-view="ports">World ports</button>
       <button type="button" data-view="hs">HS codes</button>
-      <button type="button" data-view="lines">Shipping lines</button>
-      <button type="button" data-view="flights">Flight tracker</button>
-      <button type="button" data-view="stolen">Stolen vehicles</button>
       <button type="button" data-view="precursors">Precursors</button>
-      <button type="button" data-view="air">Air cargo</button>
+      <p class="rail-label">Travellers and vehicles</p>
+      <button type="button" data-view="flights">Flight tracker</button>
       <button type="button" data-view="visas">Visas</button>
-      <button type="button" data-view="manifest">Manifest analyser</button>
+      <button type="button" data-view="stolen">Stolen vehicles</button>
+      <button type="button" data-view="profile">Suspect profile</button>
+      <p class="rail-label">Assess and report</p>
       <button type="button" data-view="risk">Risk checklist</button>
       <button type="button" data-view="case">Case summary</button>
       <button type="button" data-view="playbooks">Case playbooks</button>
-      <button type="button" data-view="profile">Suspect profile</button>
-      <button type="button" data-view="toolbox">Toolbox &amp; case log</button>
-      <button type="button" data-view="about">How to use · legend</button>
+      <button type="button" data-view="toolbox">Toolbox and case log</button>
+      <p class="rail-label">All sources</p>
+      <button type="button" data-view="desk">Source list</button>
+      <button type="button" data-view="flow">Flow chart</button>
+      <button type="button" data-view="web">Web map</button>
+      <button type="button" data-view="about">Help and legend</button>
     </div>
     <p class="rail-label">Lines of enquiry</p>
     <nav id="rail-lanes" class="lanes"></nav>
@@ -47,30 +53,49 @@
   <div class="main">
     <div class="cmd-wrap">
       <nav class="topnav" aria-label="Sections">
-        <button type="button" data-view="flow">Flow chart</button>
-        <button type="button" data-view="web">Web map</button>
-        <button type="button" data-view="desk">Source list</button>
-        <button type="button" data-view="ports">World ports</button>
-        <button type="button" data-view="hs">HS codes</button>
-        <button type="button" data-view="lines">Shipping lines</button>
-        <button type="button" data-view="flights">Flight tracker</button>
-        <button type="button" data-view="stolen">Stolen vehicles</button>
-        <button type="button" data-view="precursors">Precursors</button>
-      <button type="button" data-view="air">Air cargo</button>
-      <button type="button" data-view="visas">Visas</button>
-      <button type="button" data-view="manifest">Manifest analyser</button>
-      <button type="button" data-view="risk">Risk checklist</button>
-      <button type="button" data-view="case">Case summary</button>
-        <button type="button" data-view="playbooks">Playbooks</button>
-        <button type="button" data-view="profile">Suspect profile</button>
-        <button type="button" data-view="toolbox">Toolbox</button>
-        <button type="button" data-view="about">Help</button>
-        <button type="button" id="theme-btn" class="theme-btn" title="Switch between automatic, light and dark">Theme: Auto</button>
+        <div class="nav-main">
+          <button type="button" data-view="start">Start</button>
+          <button type="button" id="all-btn" aria-expanded="false" aria-controls="nav-all">All tools</button>
+          <button type="button" data-view="manifest">Manifest analyser</button>
+          <button type="button" data-view="risk">Risk checklist</button>
+          <button type="button" data-view="case">Case summary</button>
+          <button type="button" data-view="desk">Source list</button>
+        </div>
+        <div class="nav-all" id="nav-all" hidden>
+          <div><h3>Cargo</h3>
+            <button type="button" data-view="manifest">Manifest analyser</button>
+            <button type="button" data-view="lines">Shipping lines</button>
+            <button type="button" data-view="air">Air cargo</button>
+            <button type="button" data-view="ports">World ports</button>
+            <button type="button" data-view="hs">HS codes</button>
+            <button type="button" data-view="precursors">Precursors</button>
+          </div>
+          <div><h3>Travellers and vehicles</h3>
+            <button type="button" data-view="flights">Flight tracker</button>
+            <button type="button" data-view="visas">Visas</button>
+            <button type="button" data-view="stolen">Stolen vehicles</button>
+            <button type="button" data-view="profile">Suspect profile</button>
+          </div>
+          <div><h3>Assess and report</h3>
+            <button type="button" data-view="risk">Risk checklist</button>
+            <button type="button" data-view="case">Case summary</button>
+            <button type="button" data-view="playbooks">Case playbooks</button>
+            <button type="button" data-view="toolbox">Toolbox and case log</button>
+          </div>
+          <div><h3>All sources</h3>
+            <button type="button" data-view="desk">Source list</button>
+            <button type="button" data-view="flow">Flow chart</button>
+            <button type="button" data-view="web">Web map</button>
+            <button type="button" data-view="about">Help and legend</button>
+          </div>
+          <button type="button" id="theme-btn" class="theme-btn" title="Switch between automatic, light and dark">Theme: Auto</button>
+        </div>
       </nav>
       <div class="cmd" role="search">
         <button type="button" id="cmd-type" class="type-chip" aria-haspopup="true" title="Selector type (click to change)">Any selector</button>
-        <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" aria-label="Selector" placeholder="Paste a selector: name, @handle, email, +32…, domain, IP, MSCU1234566, AWB, flight, IMO, wallet…">
+        <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" aria-label="Selector" placeholder="Name, number, email or address">
         <button type="button" id="cmd-clear" class="cmd-clear" aria-label="Clear">&times;</button>
+        <button type="button" id="cmd-go" class="btn primary cmd-go">Search</button>
         <div id="type-menu" class="type-menu" hidden></div>
       </div>
       <div class="examples" id="examples">
@@ -95,6 +120,8 @@
     </div>
 
     <main>
+      <section class="view" id="view-start" hidden><div id="start"></div></section>
+
       <section class="view" id="view-flow" hidden>
         <div class="web-bar">
           <input type="search" id="flow-find" placeholder="Find a source or category" aria-label="Find in flow chart">
@@ -349,10 +376,11 @@
     <p>A directory of open-source intelligence resources organised for law enforcement investigators, organised by line of enquiry rather than as one alphabetical tree. Besides the classic OSINT categories it adds categories for maritime and container intelligence, customs and trade, drugs, sanctions, wanted persons, financial crime, platform law-enforcement portals, legal frameworks and international cooperation.</p>
     <h3>How to use it</h3>
     <ol>
-      <li>Type or paste a selector in the search bar. The type (email, container number, wallet…) is detected automatically; click the type chip to change it.</li>
+      <li>On <b>Start</b>, choose what you are checking: container, air cargo, passenger or vessel. Type the number you have, then work through the steps. <b>All tools</b> lists every section.</li>
+      <li>Or type or paste a selector in the search bar. The type (email, container number, wallet…) is detected automatically; click the type chip to change it.</li>
       <li>A <b>run sheet</b> appears: every source that accepts that selector, already filled in, grouped by line of enquiry. Opening a search ticks it off; the progress bar shows what is left.</li>
       <li>Click <b>Log</b> next to a search to add it to the case log with a UTC timestamp. Export the log from the Toolbox.</li>
-      <li>With the search bar empty, the left rail lets you browse all sources by line of enquiry.</li>
+      <li>To browse without a selector, open <b>Source list</b> and choose a line of enquiry.</li>
     </ol>
     <h3>Flags</h3>
     <ul>
@@ -390,38 +418,39 @@
 </div>
 <!--BODY-END-->
 
-<script src="assets/vendor/exifr.full.umd.js?v=20261222a"></script>
-<script src="data/links.js?v=20261222a"></script>
-<script src="data/playbooks.js?v=20261222a"></script>
-<script src="assets/app.js?v=20261222a"></script>
-<script src="data/owners.js?v=20261222a"></script>
-<script src="assets/toolbox.js?v=20261222a"></script>
-<script src="data/ports.js?v=20261222a"></script>
-<script src="assets/ports.js?v=20261222a"></script>
-<script src="data/hs.js?v=20261222a"></script>
-<script src="assets/hs.js?v=20261222a"></script>
-<script src="data/shipping-lines.js?v=20261222a"></script>
-<script src="assets/lines.js?v=20261222a"></script>
-<script src="assets/vendor/leaflet.js?v=20261222a"></script>
-<script src="assets/flights.js?v=20261222a"></script>
-<script src="data/stolen-checks.js?v=20261222a"></script>
-<script src="assets/stolen.js?v=20261222a"></script>
-<script src="data/precursors.js?v=20261222a"></script>
-<script src="assets/precursors.js?v=20261222a"></script>
-<script src="data/airlines.js?v=20261222a"></script>
-<script src="data/airports.js?v=20261222a"></script>
-<script src="assets/aircargo.js?v=20261222a"></script>
-<script src="data/visas.js?v=20261222a"></script>
-<script src="data/world.js?v=20261222a"></script>
-<script src="assets/visas.js?v=20261222a"></script>
-<script src="data/risk.js?v=20261222a"></script>
-<script src="assets/risk.js?v=20261222a"></script>
-<script src="assets/case.js?v=20261222a"></script>
-<script src="assets/vendor/pdf.worker.min.js?v=20261222a"></script>
-<script src="assets/vendor/pdf.min.js?v=20261222a"></script>
-<script src="assets/manifest.js?v=20261222a"></script>
-<script src="assets/byte-config.js?v=20261222a"></script>
-<script src="assets/byte-brain.js?v=20261222a"></script>
-<script src="assets/byte.js?v=20261222a"></script>
+<script src="assets/vendor/exifr.full.umd.js?v=20261222b"></script>
+<script src="data/links.js?v=20261222b"></script>
+<script src="data/playbooks.js?v=20261222b"></script>
+<script src="assets/app.js?v=20261222b"></script>
+<script src="data/owners.js?v=20261222b"></script>
+<script src="assets/toolbox.js?v=20261222b"></script>
+<script src="data/ports.js?v=20261222b"></script>
+<script src="assets/ports.js?v=20261222b"></script>
+<script src="data/hs.js?v=20261222b"></script>
+<script src="assets/hs.js?v=20261222b"></script>
+<script src="data/shipping-lines.js?v=20261222b"></script>
+<script src="assets/lines.js?v=20261222b"></script>
+<script src="assets/vendor/leaflet.js?v=20261222b"></script>
+<script src="assets/flights.js?v=20261222b"></script>
+<script src="data/stolen-checks.js?v=20261222b"></script>
+<script src="assets/stolen.js?v=20261222b"></script>
+<script src="data/precursors.js?v=20261222b"></script>
+<script src="assets/precursors.js?v=20261222b"></script>
+<script src="data/airlines.js?v=20261222b"></script>
+<script src="data/airports.js?v=20261222b"></script>
+<script src="assets/aircargo.js?v=20261222b"></script>
+<script src="data/visas.js?v=20261222b"></script>
+<script src="data/world.js?v=20261222b"></script>
+<script src="assets/visas.js?v=20261222b"></script>
+<script src="data/risk.js?v=20261222b"></script>
+<script src="assets/risk.js?v=20261222b"></script>
+<script src="assets/case.js?v=20261222b"></script>
+<script src="assets/vendor/pdf.worker.min.js?v=20261222b"></script>
+<script src="assets/vendor/pdf.min.js?v=20261222b"></script>
+<script src="assets/manifest.js?v=20261222b"></script>
+<script src="assets/start.js?v=20261222b"></script>
+<script src="assets/byte-config.js?v=20261222b"></script>
+<script src="assets/byte-brain.js?v=20261222b"></script>
+<script src="assets/byte.js?v=20261222b"></script>
 </body>
 </html>

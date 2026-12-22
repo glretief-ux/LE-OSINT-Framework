@@ -222,24 +222,27 @@
     chip.classList.toggle("forced", !!state.forced);
     render();
   }
+  // a type set by another tool only holds for that one value; a type the officer chose stays
+  input.addEventListener("input", function () { if (state.soft) { state.soft = false; state.forced = ""; } });
   input.addEventListener("input", debounce(onInput, 180));
   input.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { input.value = ""; state.forced = ""; onInput(); }
     if (e.key === "Enter" && input.value.trim()) { onInput(); showView("desk"); }
   });
+  $("#cmd-go").addEventListener("click", function () { if (!input.value.trim()) { input.focus(); return; } onInput(); showView("desk"); window.scrollTo(0, 0); });
   $("#cmd-clear").addEventListener("click", function () { input.value = ""; state.forced = ""; onInput(); input.focus(); });
   chip.addEventListener("click", function () { menu.hidden = !menu.hidden; });
   menu.addEventListener("click", function (e) {
     const b = e.target.closest("button[data-t]"); if (!b) return;
-    state.forced = b.dataset.t; menu.hidden = true; onInput();
+    state.forced = b.dataset.t; state.soft = false; menu.hidden = true; onInput();
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".cmd")) menu.hidden = true; });
   $("#examples").addEventListener("click", function (e) {
     const b = e.target.closest("button[data-ex]"); if (!b) return;
-    input.value = b.dataset.ex; state.forced = ""; onInput();
+    input.value = b.dataset.ex; state.forced = ""; onInput(); if (state.view === "start") showView("desk");
   });
   window.LE_OSINT.setSelector = function (v, type) {
-    input.value = v; state.forced = type || ""; showView("desk"); onInput(); window.scrollTo(0, 0);
+    input.value = v; state.forced = type || ""; state.soft = !!type; showView("desk"); onInput(); window.scrollTo(0, 0);
   };
 
   // ------------------------------------------------------------------
@@ -259,7 +262,7 @@
         '<span class="lane-name">' + esc(l.name) + '</span><span class="lane-q">' + esc(l.q) + "</span>" +
         '<span class="lane-n">' + (state.term ? (hits ? '<b>' + hits + "</b> searches" : "—") : total + " sources") + "</span></button>";
     }).join("");
-    document.querySelectorAll(".rail-tools button, .topnav button").forEach(function (b) { b.classList.toggle("on", state.view === b.dataset.view); b.setAttribute("aria-current", state.view === b.dataset.view ? "page" : "false"); });
+    document.querySelectorAll(".rail-tools button, .topnav button").forEach(function (b) { if (!b.dataset.view) return; b.classList.toggle("on", state.view === b.dataset.view); b.setAttribute("aria-current", state.view === b.dataset.view ? "page" : "false"); });
   }
   $("#rail-lanes").addEventListener("click", function (e) {
     const b = e.target.closest("button[data-lane]"); if (!b) return;
@@ -273,11 +276,22 @@
     window.scrollTo({ top: 0 });
   });
   document.querySelectorAll(".rail-tools button, .topnav button").forEach(function (b) {
-    b.addEventListener("click", function () { showView(b.dataset.view); window.scrollTo(0, 0); });
+    if (!b.dataset.view) return;
+    b.addEventListener("click", function () { if (b.dataset.view === "start" && window.LE_OSINT.startJob) window.LE_OSINT.startJob(""); else showView(b.dataset.view); window.scrollTo(0, 0); });
   });
 
+  function allTools(on) {
+    $("#nav-all").hidden = !on; $("#all-btn").setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) window.scrollTo(0, 0);
+  }
+  window.LE_OSINT.allTools = allTools;
+  $("#all-btn").addEventListener("click", function () { allTools($("#nav-all").hidden); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#nav-all").hidden) { allTools(false); $("#all-btn").focus(); } });
+  document.addEventListener("click", function (e) { if (!$("#nav-all").hidden && !e.target.closest(".topnav")) allTools(false); });
+
   function showView(v) {
-    state.view = v;
+    state.view = v; document.body.dataset.view = v;
+    allTools(false);
     if (v === "playbooks") renderPlaybooks();
     document.querySelectorAll(".view").forEach(function (p) { p.hidden = p.id !== "view-" + v; });
     if (v === "web") drawWeb();
@@ -401,7 +415,7 @@
   });
   $("#desk").addEventListener("click", function (e) {
     const as = e.target.closest("button[data-as]");
-    if (as) { state.forced = as.dataset.as; onInput(); return; }
+    if (as) { state.forced = as.dataset.as; state.soft = true; onInput(); return; }
     const a = e.target.closest("a.src-name[target]");
     if (a && state.term) {   // opening a search ticks it off automatically
       const li = a.closest("li"); const cb = li && li.querySelector("input[data-done]");
@@ -502,6 +516,7 @@
     host.innerHTML = html;
     $("#pb-reset").addEventListener("click", function () { delete pbDone[pb.id]; store.set(PB_KEY, pbDone); renderPlaybooks(); });
   }
+  window.LE_OSINT.playbook = function (id) { pbOpen = id; showView("playbooks"); window.scrollTo(0, 0); };
   document.addEventListener("click", function (e) {
     const b = e.target.closest && e.target.closest("[data-pb]");
     if (b) { pbOpen = b.dataset.pb; renderPlaybooks(); window.scrollTo(0, 0); return; }
@@ -929,10 +944,10 @@
   applyTheme(theme);
   render();
   if (/^toolbox-/.test(h)) { showView("toolbox"); setTimeout(function () { const el = document.getElementById(h); if (el) el.scrollIntoView(); }, 50); }
-  else if (["toolbox", "about", "playbooks", "profile", "web", "flow", "desk", "ports", "hs", "lines", "flights", "stolen", "precursors", "air", "visas", "risk", "case", "manifest"].indexOf(h) > -1) showView(h);
+  else if (["start", "toolbox", "about", "playbooks", "profile", "web", "flow", "desk", "ports", "hs", "lines", "flights", "stolen", "precursors", "air", "visas", "risk", "case", "manifest"].indexOf(h) > -1) showView(h);
   else if (/^visas=/.test(h)) { showView("visas"); window.addEventListener("load", function () { try { const m = decodeURIComponent(h.slice(6)).split(/[-,:>\s]+/); window.LE_OSINT.visaSet(m[0], m[1]); } catch (err) { /* ignore */ } }); }
   else if (/^air=/.test(h)) { showView("air"); window.addEventListener("load", function () { try { window.LE_OSINT.airSearch(decodeURIComponent(h.slice(4))); } catch (err) { /* ignore */ } }); }
   else if (/^flights=/.test(h)) showView("flights");
   else if (/^stolen=/.test(h)) showView("stolen");
-  else showView("flow");
+  else showView("start");
 })();

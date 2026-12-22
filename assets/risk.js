@@ -65,5 +65,6 @@
   render();
 
   window.LE_OSINT = window.LE_OSINT || {};
+  window.LE_OSINT.riskMode = function (m) { if (D[m]) { mem.mode = m; save(); render(); } };
   window.LE_OSINT.riskText = function () { return [asText("sea"), asText("air")].filter(Boolean).join("\n\n"); };
 })();
