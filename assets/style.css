@@ -726,3 +726,34 @@ body[data-view="start"].in-job .cmd { display: none; }
 .st-row .btn { white-space: nowrap; }
 .st-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
 @media (max-width: 620px) { .st-tile { justify-content: center; } }
+
+/* ---------- track a container ---------- */
+#tk-box { max-width: 820px; }
+.tk-id { margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+.tk-num { margin: 0; font: 600 28px/1.2 var(--mono); overflow-wrap: anywhere; }
+.tk-id ul { margin: 10px 0 14px; padding-left: 20px; font-size: 18px; line-height: 1.5; }
+.tk-id li.ok { color: var(--ok); } .tk-id li.bad, .tk-msg.bad { color: var(--bad); }
+.tk-line, .tk-opts label { display: block; font: 600 17px var(--font); }
+.tk-line select, .tk-opts input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; font: 500 18px var(--font); padding: 11px 12px; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.tk-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+.tk-btns .btn { font-size: 17px; padding: 12px 18px; border-radius: 6px; min-height: 48px; }
+.tk-p { max-width: 760px; font-size: 17px; line-height: 1.5; margin: 0 0 10px; }
+.tk-p code { font-size: 15px; }
+#tk-paste { width: 100%; max-width: 820px; box-sizing: border-box; font: 16px/1.45 var(--mono); padding: 12px; border: 1px solid var(--ink); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.tk-msg { font-size: 17px; margin: 10px 0 0; min-height: 1.4em; }
+.tk-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 820px; margin: 10px 0 16px; align-items: end; }
+#tk-flags .mf-list { max-width: 820px; }
+#tk-flags .mf-f { font-size: 17px; } #tk-flags .mf-f .hint, #tk-flags .mf-f ul { font-size: 15.5px; } #tk-flags .mf-tag { flex-basis: 96px; font-size: 13px; }
+.tk-route { display: flex; flex-wrap: wrap; gap: 8px 0; margin: 18px 0; font-size: 16px; }
+.tk-route span { padding: 4px 26px 4px 0; margin-right: 12px; border-top: 4px solid var(--accent); }
+.tk-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.tk-list li { display: grid; grid-template-columns: 170px 190px 1fr 1fr auto auto; gap: 10px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tk-list li.plan { border-left: 4px dashed var(--warn); padding-left: 12px; }
+.tk-list label { font: 600 14px var(--font); color: var(--muted); }
+.tk-list input:not([type="checkbox"]), .tk-list select { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 3px; font: 500 16.5px var(--font); padding: 8px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.tk-list .tk-plan { display: flex; gap: 6px; align-items: center; font-size: 16px; min-height: 44px; } .tk-plan input { width: 20px; height: 20px; }
+.tk-list .btn { font-size: 15px; min-height: 44px; }
+.tk-set { margin: 30px 0 0; max-width: 820px; } .tk-set summary { cursor: pointer; font: 600 18px var(--font); padding: 10px 0; }
+a.mf-box { color: inherit; text-decoration: underline; font-size: 15px; padding: 6px 10px; }
+@media (max-width: 900px) { .tk-list li { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .tk-opts { grid-template-columns: 1fr; } .tk-btns .btn { flex: 1 1 100%; } .tk-list li .btn, .tk-list .tk-plan { flex: none; } #tk-flags .mf-f { flex-direction: column; gap: 2px; } #tk-flags .mf-tag { flex-basis: auto; } }

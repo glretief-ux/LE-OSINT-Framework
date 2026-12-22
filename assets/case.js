@@ -126,7 +126,9 @@
     if (!t) return;
     // replace an earlier inserted list; keep anything the officer typed
     const own = String(data.risk || "").split(/\n\s*\n/).filter(function (p) { return !/^((Sea container|Air cargo \/ express) risk indicators \(\d+\)|Manifest analysis):/.test(p.trim()); }).join("\n\n").trim();
-    data.risk = t + (own ? "\n\n" + own : "");
+    const again = t.split("\n")[0]; // the same item added twice replaces the first one
+    const keep = own.split(/\n\s*\n/).filter(function (p) { return p.trim().split("\n")[0] !== again; }).join("\n\n");
+    data.risk = t + (keep ? "\n\n" + keep : "");
     save(); const el = $("#cs-risk"); if (el) el.value = data.risk;
   }
   host.addEventListener("click", function (e) {

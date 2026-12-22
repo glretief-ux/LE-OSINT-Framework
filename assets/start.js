@@ -23,11 +23,12 @@
   const JOBS = {
     container: {
       name: "Container", line: "Container number, bill of lading or ship manifest",
-      ask: "Container or bill of lading number", ph: "MSCU1234566", btn: "Look up",
-      hint: "Checks the check digit and finds the owner and the shipping line. Nothing is sent until you open a tracking page.",
-      find: function (v) { run("lines", "linesSearch", v)(); },
+      ask: "Container or bill of lading number", ph: "MSCU1234566", btn: "Track",
+      hint: "Checks the number, finds the owner and the shipping line, and opens the tracking. Nothing is sent until you open a tracking page.",
+      find: function (v) { run("track", "trackSearch", v)(); },
       steps: [
         ["Read the manifest", "Add a PDF. The consignments with the most risk flags come first.", go("manifest")],
+        ["Track the container", "Open the shipping line's tracking and look for transshipment and long stops.", go("track")],
         ["Check the goods code", "Search the HS code or the words used for the goods.", go("hs")],
         ["Check for drug precursors", "See whether a chemical is under international control.", go("precursors")],
         ["Check the ports", "Find a port by name or code and open it on a map.", go("ports")],

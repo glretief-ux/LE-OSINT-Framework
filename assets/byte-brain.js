@@ -28,7 +28,7 @@
   function later(fn) { X.close(true); setTimeout(fn, 100); }
   function goView(v, after) { return function () { later(function () { if (O().showView) O().showView(v); if (after) setTimeout(after, 160); }); }; }
   function toBar(v, t) { return function () { later(function () { if (O().setSelector) O().setSelector(v, t || ""); var i = document.getElementById("cmd-input"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }); }; }
-  function fill(u, v) { return u.split("{q}").join(encodeURIComponent(v)); }
+  function fill(u, v) { return /\bmsc\.com\//.test(u) && W.LE_LINES && W.LE_LINES.fill ? W.LE_LINES.fill(u, v) : u.split("{q}").join(encodeURIComponent(v)); }
   function setInput(id, v) { var e = document.getElementById(id); if (e) { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); } }
   function setPlural(n, w) { return nf(n) + " " + w + (n === 1 ? "" : "s"); }
 
@@ -153,6 +153,7 @@
       acts.push(trackTraceAct(i.v));
       acts.push(searatesAct(i.v));
     }
+    acts.unshift(act("Track in this tool", goView("track", function () { if (O().trackSearch) O().trackSearch(i.v); })));
     acts.push(act("Identify in Shipping lines tab", goView("lines", function () { if (O().linesSearch) O().linesSearch(i.v); })));
     acts.push(act("Search all sources", toBar(i.v, "cont")));
     return R(h, acts);
@@ -242,7 +243,7 @@
     if (r.note) h += P(esc(sh(r.note, 260)));
     var a = [];
     var url = r.trk || r.web;
-    if (url) a.push(act("Open tracking page", function () { openUrl(url.indexOf("{q}") > -1 ? url.split("{q}").join("") : url); }));
+    if (url) a.push(act("Open tracking page", function () { openUrl(W.LE_LINES && W.LE_LINES.fill ? W.LE_LINES.fill(url, "") : url.split("{q}").join("")); }));
     if (r.web && r.web !== url) a.push(act("Website", function () { openUrl(r.web); }));
     a.push(act("Show in Shipping lines tab", goView("lines", function () { if (O().linesSearch) O().linesSearch(r.n); })));
     h += P("Give me a container or bill of lading number for this line and I will open the right page.");

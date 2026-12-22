@@ -196,6 +196,7 @@
       const val = normalise(state.term, state.type);
       const pos = u.indexOf("{q}");
       const inQuery = u.slice(0, pos).search(/[?#]/) > -1;
+      if (/\bmsc\.com\//.test(u) && window.LE_LINES) return window.LE_LINES.fill(u, val);
       const enc = (inQuery || !/^(url|img)$/.test(state.type)) ? encodeURIComponent(val) : encodeURI(val);
       return u.split("{q}").join(enc);
     }
@@ -437,6 +438,12 @@
       showView("air"); window.scrollTo(0, 0);
       let v = ""; try { v = decodeURIComponent(id.split("=")[1] || ""); } catch (err) { v = ""; }
       if (v && v.indexOf("{q}") < 0 && window.LE_OSINT.airSearch) window.LE_OSINT.airSearch(v);
+      return;
+    }
+    if (/^track(=|$)/.test(id)) {
+      showView("track"); window.scrollTo(0, 0);
+      let v = ""; try { v = decodeURIComponent(id.split("=")[1] || ""); } catch (err) { v = ""; }
+      if (v && v.indexOf("{q}") < 0 && window.LE_OSINT.trackSearch) window.LE_OSINT.trackSearch(v);
       return;
     }
     if (id.indexOf("precursors") === 0) {
@@ -944,7 +951,7 @@
   applyTheme(theme);
   render();
   if (/^toolbox-/.test(h)) { showView("toolbox"); setTimeout(function () { const el = document.getElementById(h); if (el) el.scrollIntoView(); }, 50); }
-  else if (["start", "toolbox", "about", "playbooks", "profile", "web", "flow", "desk", "ports", "hs", "lines", "flights", "stolen", "precursors", "air", "visas", "risk", "case", "manifest"].indexOf(h) > -1) showView(h);
+  else if (["start", "toolbox", "about", "playbooks", "profile", "web", "flow", "desk", "ports", "hs", "lines", "flights", "stolen", "precursors", "air", "visas", "risk", "case", "manifest", "track"].indexOf(h) > -1) showView(h);
   else if (/^visas=/.test(h)) { showView("visas"); window.addEventListener("load", function () { try { const m = decodeURIComponent(h.slice(6)).split(/[-,:>\s]+/); window.LE_OSINT.visaSet(m[0], m[1]); } catch (err) { /* ignore */ } }); }
   else if (/^air=/.test(h)) { showView("air"); window.addEventListener("load", function () { try { window.LE_OSINT.airSearch(decodeURIComponent(h.slice(4))); } catch (err) { /* ignore */ } }); }
   else if (/^flights=/.test(h)) showView("flights");

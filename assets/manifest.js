@@ -417,6 +417,9 @@
   const RANK = { strong: 0, supporting: 1, check: 2, info: 3 };
   const NOT_GOODS = ["party", "route", "vessel", "bl", "seal"];
 
+  // used by the container tracking page: is this place in a cocaine source or transit region?
+  window.LE_OSINT.cocaineRegion = function (place) { return placeHit(PLACES[0], place, false); };
+
   function analyse(lines, parties, cons) {
     const text = lines.map(function (l) { return l.cells.map(function (c) { return c.s; }).join("  "); });
     const at = function (i) { return (lines[i].file === "pasted text" ? "line " + (i + 1) : "p." + lines[i].page) + ": " + text[i].slice(0, 150); };
@@ -694,11 +697,11 @@
     if (n.check) b.push('<span class="mf-b mf-bc">' + n.check + " to check</span>");
     return b.length ? b.join("") : '<span class="mf-b">no automatic flag</span>';
   }
-  const boxHtml = function (c) { return '<span class="mf-box' + (c.ok ? "" : " bad") + '">' + esc(c.n) + (c.ok ? "" : " ✖ check digit") + "</span>"; };
+  const boxHtml = function (c) { return '<a href="#track=' + c.n + '" data-internal="1" title="Track this container" class="mf-box' + (c.ok ? "" : " bad") + '">' + esc(c.n) + (c.ok ? "" : " ✖ check digit") + "</a>"; };
   const short = function (t, n) { t = String(t || "").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
   function cardHtml(c, i) {
     const by = function (r) { return c.parties.filter(function (p) { return p.role === r; }).map(function (p) { return esc(p.name) + (p.country ? ' <span class="hint">' + esc(cname(p.country)) + "</span>" : ""); }).join("<br>"); };
-    const facts = [["Exporter", by("Exporter")], ["Importer", by("Importer")], ["Notify party", by("Notify party")], ["Goods", esc(short(c.goods, 260))], ["Route", c.route.map(function (r) { return esc(short(r, 90)); }).slice(0, 4).join("<br>")], ["Containers", c.boxes.slice(0, 12).map(boxHtml).join(" ") + (c.boxes.length > 12 ? " and " + (c.boxes.length - 12) + " more" : "")]];
+    const facts = [["Exporter", by("Exporter")], ["Importer", by("Importer")], ["Notify party", by("Notify party")], ["Goods", esc(short(c.goods, 260))], ["Route", c.route.map(function (r) { return esc(short(r, 90)); }).slice(0, 4).join("<br>")], ["Containers (tap to track)", c.boxes.slice(0, 12).map(boxHtml).join(" ") + (c.boxes.length > 12 ? " and " + (c.boxes.length - 12) + " more" : "")]];
     const open = S.open[c.k] === undefined ? i < 3 : S.open[c.k];
     return '<details class="mf-con' + (c.n.strong ? " has-strong" : "") + '" data-k="' + c.k + '"' + (open ? " open" : "") + '><summary><span class="mf-rank">' + (i + 1) + '</span><span class="mf-ref">' + esc(label(c, c.k)) + '</span><span class="mf-bs-row">' + badges(c.n) + "</span>" +
       '<span class="mf-sum">' + esc(short(c.goods || (c.parties[0] || {}).name || "", 90)) + "</span></summary>" +

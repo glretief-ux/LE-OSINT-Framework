@@ -362,6 +362,7 @@ Paris MoU Inspection Search | https://parismou.org/inspection-search/ | |
 THETIS (EMSA) | https://portal.emsa.europa.eu/web/thetis/inspections | |
 Tokyo MoU APCIS | https://apcis.tmou.org/public/ | |
 ## Container Tracking (multi-carrier)
+Track a container (in this tool) | #track={q} | N | cont | Checks the number, opens the shipping line's tracking page, puts the journey on a timeline and flags transshipment, long stops and changes
 Track-Trace | https://www.track-trace.com/container | | cont
 SeaRates Tracking | https://www.searates.com/container/tracking/?number={q} | | cont
 Google (exact container / vessel / IMO) | https://www.google.com/search?q=%22{q}%22 | D | cont,imo,vessel,mmsi,awb
@@ -370,7 +371,7 @@ BIC Code Register (owner prefixes) | https://www.bic-code.org/ | R |
 Shipping lines directory (in this tool) | #lines | N | | 110+ ocean carriers with SCAC codes, container prefixes, alliances and tracking pages; identifies the line from a container or B/L number
 Manifest and booking risk checklist (in this tool) | #risk | N | | 40 sea-container and 15 air-cargo risk indicators from Europol, EUDA, WCO and UNODC sources, with a one-page case summary you can print or save as PDF
 Maersk | https://www.maersk.com/tracking/{q} | | cont
-MSC | https://www.msc.com/en/track-a-shipment | |
+MSC | https://www.msc.com/en/track-a-shipment?params={q} | | cont
 CMA CGM | https://www.cma-cgm.com/ebusiness/tracking | |
 Hapag-Lloyd | https://www.hapag-lloyd.com/en/online-business/track/track-by-container-solution.html | |
 COSCO | https://elines.coscoshipping.com/ebusiness/cargoTracking | |

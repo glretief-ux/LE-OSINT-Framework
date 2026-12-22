@@ -14,7 +14,7 @@ window.LE_LINES = {
   },
   rows: [
     ["A.P. Moller-Maersk", "Maersk Line", "MAEU", "MAEU MSKU MRKU MRSU MSAU MSFU MNBU OCLU SUDU HASU", "C", "Gemini", "DK", "https://www.maersk.com/", "https://www.maersk.com/tracking/{q}", "", "Second-largest container carrier (after MSC). Also operates Sealand and (former) Hamburg Süd, Safmarine brands."],
-    ["Mediterranean Shipping Company", "MSC", "MSCU", "MSCU MEDU MSDU MSMU MSNU", "C", "MSC", "CH", "https://www.msc.com/", "https://www.msc.com/en/track-a-shipment", "", "World's largest container carrier by capacity. Private, Aponte family, Geneva."],
+    ["Mediterranean Shipping Company", "MSC", "MSCU", "MSCU MEDU MSDU MSMU MSNU", "C", "MSC", "CH", "https://www.msc.com/", "https://www.msc.com/en/track-a-shipment?params={q}", "", "World's largest container carrier by capacity. Private, Aponte family, Geneva."],
     ["CMA CGM", "", "CMDU", "CMAU CGMU ECMU APZU APHU APLU", "C", "Ocean", "FR", "https://www.cma-cgm.com/", "https://www.cma-cgm.com/ebusiness/tracking", "", "Group brands: APL, ANL, CNC, Mercosul Line, Containerships (brand retired 2023), OPDR, Delmas (retired)."],
     ["COSCO Shipping Lines", "China COSCO", "COSU", "CSNU CCLU CSLU CBHU", "C", "Ocean", "CN", "https://lines.coscoshipping.com/", "https://elines.coscoshipping.com/ebusiness/cargoTracking", "", "State-owned (China). Absorbed CSCL (2016) and controls OOCL (2018). BIC register: CSNU is COSCO Shipping Lines; CCLU and CSLU are COSCO Shipping Development (leasing arm); CBHU is Florens (COSCO-owned lessor)."],
     ["Orient Overseas Container Line", "OOCL", "OOLU", "OOLU OOCU", "C", "Ocean", "HK", "https://www.oocl.com/", "https://www.oocl.com/eng/ourservices/eservices/cargotracking/Pages/cargotracking.aspx", "", "Owned by COSCO Shipping since 2018; keeps its own brand."],
@@ -128,4 +128,10 @@ window.LE_LINES = {
     ["Delmas", "", "", "", "R", "", "FR", "", "https://www.cma-cgm.com/", "merged", "West Africa brand retired into CMA CGM."],
     ["MOL, NYK, K Line (container)", "", "", "NYKU KKFU KKTU", "C", "", "JP", "", "https://www.one-line.com/", "merged", "Container operations merged into ONE, April 2018."]
   ]
+};
+/* Put a number in a tracking address. MSC wants it packed: base64 of "trackingNumber=...&trackingMode=0" (checked December 2026). */
+window.LE_LINES.fill = function (url, num) {
+  num = String(num || "");
+  if (!num) return url.replace(/\?params=\{q\}/, "").replace("{q}", "");
+  return url.replace("{q}", encodeURIComponent(/\bmsc\.com\//.test(url) ? btoa("trackingNumber=" + num.replace(/[^\w-]/g, "") + "&trackingMode=0") : num));
 };

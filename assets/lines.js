@@ -67,7 +67,7 @@
   }
   function fillTrack(r, num) {
     if (!r.trk) return "";
-    return num && r.trk.indexOf("{q}") > -1 ? r.trk.replace("{q}", encodeURIComponent(num)) : r.trk.replace("{q}", "");
+    return D.fill(r.trk, num);
   }
   function looks(r, num) {
     const out = [];
