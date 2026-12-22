@@ -2646,7 +2646,7 @@ label.f textarea { min-height: 60px; resize: vertical; }
     <p>What you type stays in this browser until you press a button or open a source. There is no tracking and no server behind this site. These functions send something out:</p>
     <ul>
       <li><b>Opening a source</b>: your search goes to that website, for example Google.</li>
-      <li><b>Manifest analyser, "Check" buttons</b>: company names, addresses and websites go to GLEIF, the French and Norwegian registers, OpenStreetMap, Google DNS, rdap.org and the r.jina.ai page reader. The PDF itself is never sent.</li>
+      <li><b>Manifest analyser, "Check" buttons</b>: company names and websites go to GLEIF, the French and Norwegian registers, Google DNS, rdap.org and the r.jina.ai page reader. The PDF is never sent. Addresses and telephone numbers go to Google only if you open one of the Google links under a company.</li>
       <li><b>Flight tracker</b>: the flight number, callsign, registration or hex goes to adsbdb.com, and to your own live data connection if you set one up.</li>
       <li><b>Stolen vehicles, "Look up at NHTSA"</b>: the VIN goes to a US government website.</li>
       <li><b>Maps and fonts</b>: map pictures come from Esri and the page fonts from Google. They see your IP address and the map area you look at, but not what you type.</li>
@@ -8078,8 +8078,8 @@ window.LE_RISK = {
 <script>
 /* LE OSINT Framework: ship manifest analyser.
    The PDF is read in this browser (pdf.js) and is never uploaded or stored.
-   Only when the officer presses a check button are company names, addresses and website names
-   sent to free public services: GLEIF, French and Norwegian registers, OpenStreetMap,
+   Only when the officer presses a check button are company names and website names
+   sent to free public services: GLEIF, French and Norwegian registers,
    Google DNS, rdap.org and the r.jina.ai page reader. */
 (function () {
   "use strict";
@@ -8625,17 +8625,6 @@ window.LE_RISK = {
       return await r.json();
     } finally { clearTimeout(t); }
   }
-  let nomAt = 0, nomQueue = Promise.resolve();
-  function geocode(q) { // OpenStreetMap allows one request per second
-    const job = nomQueue.then(async function () {
-      const wait = nomAt + 1100 - Date.now();
-      if (wait > 0) await new Promise(function (r) { setTimeout(r, wait); });
-      nomAt = Date.now();
-      return getJson("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=" + E(q), { referrerPolicy: "strict-origin-when-cross-origin" });
-    });
-    nomQueue = job.catch(function () {});
-    return job;
-  }
   function addressScore(a, b) {
     const x = norm(a).split(" ").filter(function (w) { return w.length > 2 || /\d/.test(w); });
     const y = " " + norm(b) + " ";
@@ -8741,11 +8730,6 @@ window.LE_RISK = {
       if (my === run) drawParty(i);
     };
     await step("reg", function () { return checkRegisters(p); });
-    if (p.address) await step("geo", async function () {
-      let r = await geocode(p.address), exact = true;
-      if (!r.length) { exact = false; const parts = p.address.split(","); if (parts.length > 2) r = await geocode(parts.slice(-3).join(",")); }
-      return r.length ? { exact: exact, label: r[0].display_name, type: (r[0].addresstype || r[0].type || ""), cat: r[0].category, cc: ((r[0].address || {}).country_code || "").toUpperCase(), lat: r[0].lat, lon: r[0].lon } : { none: true };
-    });
     if (p.web) {
       await step("dom", function () { return checkDomain(p.web); });
       await step("site", async function () {
@@ -8766,7 +8750,7 @@ window.LE_RISK = {
     '<details class="mf-paste"><summary>Or paste the manifest text</summary><textarea id="mf-text" rows="8" placeholder="Paste text copied from a manifest, email or scanned page"></textarea><button type="button" class="btn" id="mf-go">Analyse text</button></details>' +
     '<p class="note" id="mf-status" hidden></p><div id="mf-out" hidden>' +
     '<div class="rk-actions mf-acts"><button type="button" class="btn primary" id="mf-all">Check all importers and exporters</button><button type="button" class="btn ghost" id="mf-case">Add to case summary</button><button type="button" class="btn ghost" id="mf-copy">Copy report</button><button type="button" class="btn ghost" id="mf-print">Print / save as PDF</button><button type="button" class="btn ghost" id="mf-clear">Clear</button></div>' +
-    '<p class="note">Checks send the company name, address and website (never the PDF) to GLEIF, the French and Norwegian registers, OpenStreetMap, Google DNS, rdap.org and the r.jina.ai page reader. Do not run them if your agency does not allow that for this case.</p>' +
+    '<p class="note">Checks send the company name and website (never the PDF, the address or the telephone number) to GLEIF, the French and Norwegian registers, Google DNS, rdap.org and the r.jina.ai page reader. Do not run them if your agency does not allow that for this case.</p>' +
     '<h3>Consignments <span class="hint" id="mf-fcount"></span></h3><p class="hint mf-how" id="mf-how"></p><div id="mf-find"></div>' +
     '<h3>Companies <span class="hint">correct any detail the reader got wrong, then check</span></h3><div id="mf-parties"></div><button type="button" class="btn ghost" id="mf-add">Add a company by hand</button>' +
     '<details class="rk-src"><summary>Text read from the document</summary><pre class="out" id="mf-raw"></pre></details>' +
@@ -8836,15 +8820,7 @@ window.LE_RISK = {
       else if (!R.reg.error && R.reg.failed.indexOf("GLEIF") < 0) out.push(row("q", "Company not found", "in the free registers searched (" + (p.country === "FR" ? "GLEIF, France" : p.country === "NO" ? "GLEIF, Norway" : "GLEIF only: many small companies have no LEI") + "). Use the register links below."));
       if (R.reg.failed && R.reg.failed.length) out.push(row("q", "Could not reach:", esc(R.reg.failed.join(", "))));
     }
-    if (R.geo) {
-      if (R.geo.error) out.push(row("q", "Address check failed:", esc(R.geo.error)));
-      else if (R.geo.none) out.push(row("warn", "Address not found on the map.", "OpenStreetMap is incomplete in some countries; check the map link."));
-      else {
-        const home = /house|apartments|residential/.test(R.geo.type);
-        const wrong = p.country && R.geo.cc && p.country !== R.geo.cc && !(p.country === "HK" && R.geo.cc === "CN");
-        out.push(row(wrong ? "bad" : !R.geo.exact || home ? "warn" : "ok", wrong ? "Address maps to another country:" : R.geo.exact ? "Address found on the map:" : "Only the area was found, not the street:", esc(R.geo.label) + " (" + esc(R.geo.type) + (home ? ", looks residential" : "") + ") " + link("view", "https://www.openstreetmap.org/?mlat=" + R.geo.lat + "&mlon=" + R.geo.lon + "#map=18/" + R.geo.lat + "/" + R.geo.lon)));
-      }
-    }
+    if (p.done && p.address) out.push(row("q", "Address on the map:", link("open it in Google Maps", "https://www.google.com/maps/search/?api=1&query=" + E(p.address)) + " and look for a real business there. This sends the address to Google."));
     if (R.dom) {
       const d = R.dom;
       const young = d.registered && (Date.now() - Date.parse(d.registered)) < 366 * 864e5;
